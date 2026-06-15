@@ -1,0 +1,529 @@
+bash
+
+cat /mnt/user-data/outputs/equilibreur-aoe2.html
+Sortie
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Équilibreur d'équipes — Age of Empires II DE</title>
+<style>
+  :root{
+    --parchemin:#e9d8a6;
+    --parchemin-clair:#f5ead0;
+    --bois-fonce:#1c140c;
+    --bois:#2a1d10;
+    --bois-clair:#3a2817;
+    --or:#c9a44a;
+    --or-clair:#f0cf7a;
+    --bordure:#6b4a23;
+    --texte-fonce:#2a1d10;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;
+    background:radial-gradient(circle at 50% 0%, rgba(201,164,74,0.10), transparent 60%), var(--bois-fonce);
+    color:var(--parchemin);
+    min-height:100vh;
+    font-size:16px;
+    line-height:1.5;
+  }
+  header{
+    text-align:center;padding:20px 16px 10px;
+    border-bottom:3px solid var(--or);
+    background:linear-gradient(180deg, var(--bois-clair), var(--bois));
+    box-shadow:0 4px 12px rgba(0,0,0,0.5);
+  }
+  header h1{margin:0;font-size:1.9rem;letter-spacing:1px;color:var(--or-clair);text-shadow:1px 1px 0 #000, 0 0 8px rgba(201,164,74,0.4);}
+  header p{margin:4px 0 0;color:var(--parchemin);opacity:0.85;font-size:0.9rem;}
+
+  /* ── Onglets ── */
+  .onglets{
+    display:flex;justify-content:center;gap:12px;
+    background:var(--bois-fonce);border-bottom:4px solid var(--or);
+    padding:14px 12px 0;flex-wrap:wrap;
+  }
+  .onglet{
+    cursor:pointer;border:3px solid var(--bordure);border-bottom:none;
+    background:linear-gradient(180deg,#241810,#180f08);color:var(--parchemin);
+    font-family:inherit;font-size:1.2rem;font-weight:bold;letter-spacing:0.5px;
+    padding:16px 32px;border-radius:10px 10px 0 0;
+    opacity:0.85;transition:transform .1s, filter .15s, opacity .15s;
+    box-shadow:0 -2px 8px rgba(0,0,0,0.4);position:relative;top:4px;
+  }
+  .onglet:hover{opacity:1;filter:brightness(1.25);transform:translateY(-2px);}
+  .onglet.actif{
+    opacity:1;color:#1c140c;top:0;
+    background:linear-gradient(180deg,#f0cf7a,#caa14d);
+    border-color:var(--or-clair);
+    text-shadow:0 1px 0 rgba(255,255,255,0.3);
+    box-shadow:0 -4px 14px rgba(201,164,74,0.5);
+  }
+
+  .wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px;}
+  .vue{display:none;}
+  .vue.active{display:block;}
+
+  /* ── Panneaux ── */
+  .panneau{
+    background:linear-gradient(180deg, var(--bois-clair), var(--bois));
+    border:2px solid var(--bordure);border-radius:8px;
+    box-shadow:0 4px 14px rgba(0,0,0,0.4), inset 0 1px 0 rgba(201,164,74,0.15);
+    padding:16px;margin-bottom:20px;
+  }
+  .panneau h2{
+    margin:0 0 12px;font-size:1.2rem;color:var(--or-clair);
+    border-bottom:1px solid var(--bordure);padding-bottom:7px;text-shadow:1px 1px 0 #000;
+  }
+
+  /* ── Formulaire ── */
+  .form-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr auto;gap:10px;align-items:end;}
+  label{display:block;font-size:0.82rem;margin-bottom:3px;color:var(--or-clair);font-weight:bold;}
+  input[type=text],input[type=number]{
+    width:100%;padding:8px 10px;
+    border:2px solid var(--bordure);border-radius:5px;
+    background:var(--parchemin-clair);color:var(--texte-fonce);
+    font-size:0.95rem;font-family:inherit;font-weight:600;
+  }
+  input:focus{outline:none;border-color:var(--or-clair);box-shadow:0 0 0 2px rgba(240,207,122,0.4);}
+
+  /* ── Boutons ── */
+  .btn{
+    cursor:pointer;border:2px solid var(--bordure);border-radius:5px;
+    background:linear-gradient(180deg,#caa14d,#9c7a30);color:#1c140c;
+    font-weight:bold;font-size:0.95rem;font-family:inherit;padding:9px 16px;
+    transition:transform .05s, filter .15s;
+    text-shadow:0 1px 0 rgba(255,255,255,0.25);white-space:nowrap;
+  }
+  .btn:hover{filter:brightness(1.12);}
+  .btn:active{transform:translateY(1px);}
+  .btn.secondaire{background:linear-gradient(180deg,#4a3a26,#33271a);color:var(--parchemin);text-shadow:none;}
+  .btn.danger{background:linear-gradient(180deg,#b34234,#7d2418);color:#fff;text-shadow:none;}
+  .btn.petit{padding:5px 10px;font-size:0.8rem;}
+
+  /* ── Bibliothèque ── */
+  .barre-recherche{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;align-items:center;}
+  .barre-recherche input{max-width:280px;}
+  .statut{font-size:0.8rem;opacity:0.75;align-self:center;}
+
+  table{width:100%;border-collapse:collapse;}
+  thead th{
+    text-align:left;padding:6px 8px;font-size:0.77rem;color:var(--or-clair);
+    border-bottom:2px solid var(--bordure);text-transform:uppercase;letter-spacing:0.5px;
+    cursor:pointer;user-select:none;
+  }
+  thead th:hover{text-decoration:underline;}
+  /* lignes compactes */
+  tbody td{padding:5px 8px;border-bottom:1px solid rgba(107,74,35,0.3);font-size:0.88rem;}
+  tbody tr:hover{background:rgba(201,164,74,0.07);}
+  .pseudo{font-weight:bold;color:var(--parchemin-clair);}
+  .tgfr{font-weight:bold;color:var(--or-clair);}
+  .actions-cell{display:flex;gap:5px;}
+  .vide{padding:20px;text-align:center;opacity:0.7;font-style:italic;}
+  .case-sel{width:16px;height:16px;cursor:pointer;accent-color:var(--or);}
+
+  /* ── Composer équipes ── */
+  .selection-info{
+    display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+    margin-bottom:10px;
+  }
+  .compteur{font-size:0.95rem;}
+  .compteur b{color:var(--or-clair);font-size:1.1rem;}
+  .hint{font-size:0.83rem;opacity:0.75;margin-top:4px;}
+
+  .equipes{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px;}
+  .equipe{border:2px solid var(--bordure);border-radius:8px;padding:14px;background:rgba(0,0,0,0.25);}
+  .equipe.bleue{border-color:#3f73a8;box-shadow:inset 0 0 18px rgba(47,93,138,0.35);}
+  .equipe.rouge{border-color:#c0392b;box-shadow:inset 0 0 18px rgba(154,43,31,0.35);}
+  .equipe h3{margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;}
+  .equipe.bleue h3 .nom{color:#9ec8f0;}
+  .equipe.rouge h3 .nom{color:#f0a59c;}
+  .equipe h3 .total{font-size:0.85rem;background:rgba(0,0,0,0.4);padding:3px 10px;border-radius:12px;border:1px solid var(--bordure);}
+  .equipe ul{list-style:none;margin:0;padding:0;}
+  .equipe li{display:flex;justify-content:space-between;padding:6px 9px;margin-bottom:4px;background:rgba(245,234,208,0.06);border-radius:4px;border-left:3px solid var(--or);}
+  .equipe li .v{color:var(--or-clair);font-weight:bold;}
+  .ecart{text-align:center;margin-top:12px;padding:9px;border-radius:6px;background:rgba(0,0,0,0.3);border:1px solid var(--bordure);}
+  .ecart b{color:var(--or-clair);}
+
+  /* ── Règles discrètes ── */
+  .regles-discret{
+    display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;
+  }
+  .regle-tag{
+    font-size:0.78rem;color:var(--parchemin);opacity:0.55;
+    background:rgba(0,0,0,0.25);border:1px solid rgba(107,74,35,0.5);
+    border-radius:4px;padding:3px 9px;
+  }
+  .regle-tag b{opacity:0.9;}
+
+  /* ── Formule compacte (bas de page onglet biblio) ── */
+  .panneau-formule{
+    background:rgba(0,0,0,0.2);border:1px dashed var(--bordure);
+    border-radius:6px;padding:10px 14px;margin-bottom:20px;
+  }
+  .panneau-formule summary{
+    cursor:pointer;font-size:0.85rem;color:var(--or-clair);opacity:0.8;
+    font-weight:bold;user-select:none;list-style:none;
+  }
+  .panneau-formule summary::before{content:'▸ ';}
+  details[open] .panneau-formule summary::before{content:'▾ ';}
+  .formule-edit{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin-top:10px;}
+  .formule-edit .champ{width:110px;}
+  .formule-edit .op{font-size:1.2rem;color:var(--or-clair);align-self:center;padding-bottom:4px;font-weight:bold;}
+  .apercu-formule{margin-top:8px;font-size:0.85rem;}
+  .formule{font-family:"Courier New",monospace;background:rgba(0,0,0,0.35);padding:5px 10px;border-radius:4px;border:1px solid var(--bordure);display:inline-block;color:var(--or-clair);font-size:0.85rem;}
+
+  @media(max-width:760px){
+    .form-grid{grid-template-columns:1fr 1fr;}
+    .form-grid .col-full{grid-column:1/-1;}
+    .equipes{grid-template-columns:1fr;}
+    thead .col-elo1, thead .col-elotg, tbody .col-elo1, tbody .col-elotg{display:none;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>⚔ Équilibreur d'équipes — AoE II DE</h1>
+  <p>Bibliothèque de joueurs partagée · équilibrage par Elo TG FR</p>
+</header>
+
+<nav class="onglets">
+  <button class="onglet actif" id="tab-equipes" onclick="ouvrirOnglet('equipes')">⚖ Composer les équipes</button>
+  <button class="onglet" id="tab-biblio" onclick="ouvrirOnglet('biblio')">📜 Joueurs &amp; bibliothèque</button>
+</nav>
+
+<div class="wrap">
+
+  <!-- ══════════ ONGLET : COMPOSER LES ÉQUIPES ══════════ -->
+  <div class="vue active" id="vue-equipes">
+
+    <section class="panneau">
+      <h2>Composer les équipes</h2>
+      <div class="selection-info">
+        <span class="compteur">Joueurs sélectionnés : <b id="nb-selection">0</b></span>
+        <button class="btn" onclick="equilibrer()">⚖ Équilibrer les équipes</button>
+      </div>
+      <p class="hint">Cochez les joueurs dans l'onglet « Joueurs &amp; bibliothèque », puis revenez ici.</p>
+      <div id="zone-equipes"></div>
+    </section>
+
+    <div class="regles-discret">
+      <span class="regle-tag">① <b>Pas de lame</b> en TG FR</span>
+      <span class="regle-tag">② Jouer <b>meta</b> sauf accord de toute son équipe</span>
+      <span class="regle-tag">③ <b>Bon perdant, bon gagnant</b> — on dit gg à la fin</span>
+    </div>
+
+  </div>
+
+  <!-- ══════════ ONGLET : JOUEURS & BIBLIOTHÈQUE ══════════ -->
+  <div class="vue" id="vue-biblio">
+
+    <section class="panneau">
+      <h2 id="titre-form">Ajouter un joueur</h2>
+      <div class="form-grid">
+        <div class="col-full">
+          <label for="f-pseudo">Pseudonyme</label>
+          <input type="text" id="f-pseudo" placeholder="ex. Lechevalier" maxlength="40">
+        </div>
+        <div>
+          <label for="f-elo1">Elo 1v1</label>
+          <input type="number" id="f-elo1" placeholder="ex. 1200" min="0" max="4000">
+        </div>
+        <div>
+          <label for="f-elotg">Elo TG</label>
+          <input type="number" id="f-elotg" placeholder="ex. 1300" min="0" max="4000">
+        </div>
+        <div>
+          <button class="btn" id="btn-enregistrer" onclick="enregistrer()">Enregistrer</button>
+          <button class="btn secondaire" id="btn-annuler" onclick="annulerEdition()" style="display:none;margin-top:6px;">Annuler</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panneau">
+      <h2>Bibliothèque de joueurs</h2>
+      <div class="barre-recherche">
+        <input type="text" id="recherche" placeholder="🔍 Rechercher…" oninput="rendreTable()">
+        <button class="btn secondaire petit" onclick="toutDeselectionner()">Tout décocher</button>
+        <span class="statut" id="statut-sauvegarde"></span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:30px;"></th>
+            <th onclick="trier('pseudo')">Pseudonyme</th>
+            <th class="col-elo1" onclick="trier('elo1')">Elo 1v1</th>
+            <th class="col-elotg" onclick="trier('elotg')">Elo TG</th>
+            <th onclick="trier('tgfr')">Elo TG FR</th>
+            <th style="width:120px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="corps-table"></tbody>
+      </table>
+    </section>
+
+    <!-- Formule en bas, repliable -->
+    <details>
+      <div class="panneau-formule">
+        <summary>Paramètres de la formule Elo TG FR</summary>
+        <p class="hint" style="margin-top:8px;">
+          Coefficients modifiables. La formule par défaut est rétablie à chaque ouverture.
+        </p>
+        <div class="formule-edit">
+          <div class="champ">
+            <label for="coef1">Coef. Elo 1v1</label>
+            <input type="number" id="coef1" value="3" min="0" step="0.1" oninput="majFormule()">
+          </div>
+          <span class="op">× 1v1 +</span>
+          <div class="champ">
+            <label for="coeftg">Coef. Elo TG</label>
+            <input type="number" id="coeftg" value="1" min="0" step="0.1" oninput="majFormule()">
+          </div>
+          <span class="op">× TG ÷</span>
+          <div class="champ">
+            <label for="diviseur">Diviseur</label>
+            <input type="number" id="diviseur" value="4" min="0.1" step="0.1" oninput="majFormule()">
+          </div>
+          <button class="btn secondaire petit" onclick="reinitFormule()">Rétablir défaut</button>
+        </div>
+        <p class="apercu-formule">Formule active : <span class="formule" id="apercu-formule">(Elo 1v1 × 3 + Elo TG × 1) ÷ 4</span></p>
+      </div>
+    </details>
+
+  </div>
+
+</div>
+
+<script>
+/* ══ Données ══ */
+let joueurs = [];
+let selection = new Set();
+let triCol = 'pseudo';   // alphabétique par défaut
+let triSens = 1;
+let editionId = null;
+const CLE = 'aoe2:bibliotheque-joueurs';
+
+const FORMULE_DEFAUT = { coef1:3, coeftg:1, diviseur:4 };
+let formule = { ...FORMULE_DEFAUT };
+
+/* ══ Onglets ══ */
+function ouvrirOnglet(nom){
+  document.getElementById('vue-biblio').classList.toggle('active', nom==='biblio');
+  document.getElementById('vue-equipes').classList.toggle('active', nom==='equipes');
+  document.getElementById('tab-biblio').classList.toggle('actif', nom==='biblio');
+  document.getElementById('tab-equipes').classList.toggle('actif', nom==='equipes');
+}
+
+/* ══ Calcul Elo TG FR ══ */
+function calcTGFR(elo1, elotg){
+  const d = formule.diviseur || 1;
+  return Math.round((elo1 * formule.coef1 + elotg * formule.coeftg) / d);
+}
+
+/* ══ Formule modifiable ══ */
+function majFormule(){
+  const c1  = parseFloat(document.getElementById('coef1').value);
+  const ctg = parseFloat(document.getElementById('coeftg').value);
+  const d   = parseFloat(document.getElementById('diviseur').value);
+  formule.coef1   = isNaN(c1)  ? 0 : c1;
+  formule.coeftg  = isNaN(ctg) ? 0 : ctg;
+  formule.diviseur= (isNaN(d)||d===0) ? 1 : d;
+  document.getElementById('apercu-formule').textContent =
+    `(Elo 1v1 × ${formule.coef1} + Elo TG × ${formule.coeftg}) ÷ ${formule.diviseur}`;
+  rendreTable();
+}
+function reinitFormule(){
+  document.getElementById('coef1').value   = FORMULE_DEFAUT.coef1;
+  document.getElementById('coeftg').value  = FORMULE_DEFAUT.coeftg;
+  document.getElementById('diviseur').value= FORMULE_DEFAUT.diviseur;
+  majFormule();
+}
+
+/* ══ Sauvegarde partagée ══ */
+async function charger(){
+  try{
+    const res = await window.storage.get(CLE, true);
+    joueurs = res && res.value ? JSON.parse(res.value) : [];
+  }catch(e){ joueurs=[]; }
+  rendreTable();
+  majSelection();
+}
+async function sauvegarder(){
+  majStatut('Sauvegarde…');
+  try{
+    await window.storage.set(CLE, JSON.stringify(joueurs), true);
+    majStatut('✔ Enregistré');
+  }catch(e){ majStatut('⚠ Échec, réessayez'); }
+}
+function majStatut(t){ document.getElementById('statut-sauvegarde').textContent=t; }
+
+/* ══ Ajout / édition ══ */
+function enregistrer(){
+  const pseudo = document.getElementById('f-pseudo').value.trim();
+  const elo1   = parseInt(document.getElementById('f-elo1').value, 10);
+  const elotg  = parseInt(document.getElementById('f-elotg').value, 10);
+  if(!pseudo){ alert('Indiquez un pseudonyme.'); return; }
+  if(isNaN(elo1)||isNaN(elotg)){ alert('Indiquez les deux valeurs Elo.'); return; }
+  if(editionId){
+    const j = joueurs.find(x=>x.id===editionId);
+    if(j){ j.pseudo=pseudo; j.elo1=elo1; j.elotg=elotg; }
+    annulerEdition();
+  }else{
+    const doublon = joueurs.some(x=>x.pseudo.toLowerCase()===pseudo.toLowerCase());
+    if(doublon && !confirm('Pseudonyme déjà existant. Ajouter quand même ?')) return;
+    joueurs.push({ id:Date.now()+'-'+Math.random().toString(36).slice(2,7), pseudo, elo1, elotg });
+  }
+  viderForm(); sauvegarder(); rendreTable();
+}
+function viderForm(){
+  ['f-pseudo','f-elo1','f-elotg'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-pseudo').focus();
+}
+function editer(id){
+  const j=joueurs.find(x=>x.id===id); if(!j) return;
+  editionId=id;
+  document.getElementById('f-pseudo').value=j.pseudo;
+  document.getElementById('f-elo1').value=j.elo1;
+  document.getElementById('f-elotg').value=j.elotg;
+  document.getElementById('titre-form').textContent='Modifier : '+j.pseudo;
+  document.getElementById('btn-enregistrer').textContent='Mettre à jour';
+  document.getElementById('btn-annuler').style.display='block';
+  ouvrirOnglet('biblio');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function annulerEdition(){
+  editionId=null; viderForm();
+  document.getElementById('titre-form').textContent='Ajouter un joueur';
+  document.getElementById('btn-enregistrer').textContent='Enregistrer';
+  document.getElementById('btn-annuler').style.display='none';
+}
+function supprimer(id){
+  const j=joueurs.find(x=>x.id===id); if(!j) return;
+  if(!confirm('Supprimer « '+j.pseudo+' » ?')) return;
+  joueurs=joueurs.filter(x=>x.id!==id);
+  selection.delete(id);
+  if(editionId===id) annulerEdition();
+  sauvegarder(); rendreTable(); majSelection();
+}
+
+/* ══ Sélection ══ */
+function basculer(id){
+  if(selection.has(id)) selection.delete(id); else selection.add(id);
+  majSelection();
+}
+function toutDeselectionner(){ selection.clear(); rendreTable(); majSelection(); }
+function majSelection(){ document.getElementById('nb-selection').textContent=selection.size; }
+
+/* ══ Tri & filtre ══ */
+function trier(col){
+  if(triCol===col) triSens=-triSens;
+  else{ triCol=col; triSens=(col==='pseudo')?1:-1; }
+  rendreTable();
+}
+function joueursFiltres(){
+  const q=document.getElementById('recherche').value.trim().toLowerCase();
+  let liste=joueurs.filter(j=>j.pseudo.toLowerCase().includes(q));
+  liste.sort((a,b)=>{
+    let va,vb;
+    if(triCol==='pseudo'){ va=a.pseudo.toLowerCase(); vb=b.pseudo.toLowerCase(); }
+    else if(triCol==='elo1'){ va=a.elo1; vb=b.elo1; }
+    else if(triCol==='elotg'){ va=a.elotg; vb=b.elotg; }
+    else{ va=calcTGFR(a.elo1,a.elotg); vb=calcTGFR(b.elo1,b.elotg); }
+    if(va<vb) return -1*triSens;
+    if(va>vb) return 1*triSens;
+    return 0;
+  });
+  return liste;
+}
+
+/* ══ Rendu table ══ */
+function rendreTable(){
+  const corps=document.getElementById('corps-table');
+  const liste=joueursFiltres();
+  if(liste.length===0){
+    corps.innerHTML='<tr><td colspan="6" class="vide">Aucun joueur. Ajoutez-en un ci-dessus.</td></tr>';
+    return;
+  }
+  corps.innerHTML=liste.map(j=>{
+    const tgfr=calcTGFR(j.elo1,j.elotg);
+    const coche=selection.has(j.id)?'checked':'';
+    return `<tr>
+      <td><input type="checkbox" class="case-sel" ${coche} onchange="basculer('${j.id}')"></td>
+      <td class="pseudo">${esc(j.pseudo)}</td>
+      <td class="col-elo1">${j.elo1}</td>
+      <td class="col-elotg">${j.elotg}</td>
+      <td class="tgfr">${tgfr}</td>
+      <td><div class="actions-cell">
+        <button class="btn secondaire petit" onclick="editer('${j.id}')">Modifier</button>
+        <button class="btn danger petit" onclick="supprimer('${j.id}')">Suppr.</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+function esc(t){ return t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ══ Équilibrage ══ */
+function equilibrer(){
+  const sel=joueurs.filter(j=>selection.has(j.id)).map(j=>({...j,tgfr:calcTGFR(j.elo1,j.elotg)}));
+  if(sel.length<2){
+    document.getElementById('zone-equipes').innerHTML='<p class="vide">Cochez au moins 2 joueurs dans l\'onglet « Joueurs &amp; bibliothèque ».</p>';
+    return;
+  }
+  const best=repartirOptimal(sel);
+  afficherEquipes(best.A,best.B);
+}
+function repartirOptimal(sel){
+  const n=sel.length, tot=sel.reduce((s,j)=>s+j.tgfr,0);
+  const tA=Math.floor(n/2), tOK=(n%2===0)?[tA]:[tA,tA+1];
+  if(n<=16){
+    let best=null;
+    for(let m=0;m<(1<<n);m++){
+      const bits=compterBits(m); if(!tOK.includes(bits)) continue;
+      let sA=0; for(let i=0;i<n;i++) if(m&(1<<i)) sA+=sel[i].tgfr;
+      const e=Math.abs(sA-(tot-sA));
+      if(best===null||e<best.e) best={m,e};
+    }
+    const A=[],B=[];
+    for(let i=0;i<n;i++) (best.m&(1<<i)?A:B).push(sel[i]);
+    return{A,B};
+  }
+  const tries=[...sel].sort((a,b)=>b.tgfr-a.tgfr);
+  const A=[],B=[];let sA=0,sB=0;
+  const maxA=tOK[tOK.length-1];
+  for(const j of tries){
+    if(A.length>=maxA){B.push(j);sB+=j.tgfr;continue;}
+    if(B.length>=Math.ceil(n/2)&&tA<=A.length){A.push(j);sA+=j.tgfr;continue;}
+    if(sA<=sB){A.push(j);sA+=j.tgfr;}else{B.push(j);sB+=j.tgfr;}
+  }
+  return{A,B};
+}
+function compterBits(x){let c=0;while(x){c+=x&1;x>>=1;}return c;}
+function afficherEquipes(A,B){
+  const totA=A.reduce((s,j)=>s+j.tgfr,0), totB=B.reduce((s,j)=>s+j.tgfr,0);
+  const moyA=A.length?Math.round(totA/A.length):0, moyB=B.length?Math.round(totB/B.length):0;
+  const ecart=Math.abs(totA-totB);
+  const li=j=>`<li><span>${esc(j.pseudo)}</span><span class="v">${j.tgfr}</span></li>`;
+  document.getElementById('zone-equipes').innerHTML=`
+    <div class="equipes">
+      <div class="equipe bleue">
+        <h3><span class="nom">🔵 Équipe Bleue</span><span class="total">Total ${totA} · moy. ${moyA}</span></h3>
+        <ul>${A.map(li).join('')}</ul>
+      </div>
+      <div class="equipe rouge">
+        <h3><span class="nom">🔴 Équipe Rouge</span><span class="total">Total ${totB} · moy. ${moyB}</span></h3>
+        <ul>${B.map(li).join('')}</ul>
+      </div>
+    </div>
+    <div class="ecart">Écart : <b>${ecart}</b> pts d'Elo TG FR${ecart===0?' — équilibre parfait ⚔':''}</div>`;
+}
+
+/* ══ Démarrage ══ */
+document.getElementById('f-elotg').addEventListener('keydown',e=>{if(e.key==='Enter')enregistrer();});
+reinitFormule();
+charger();
+</script>
+</body>
+</html>
